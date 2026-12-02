@@ -1,0 +1,264 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_typography.dart';
+import '../../core/widgets/tech_chip.dart';
+import '../../models/project_model.dart';
+import 'project_mockup_visual.dart';
+
+/// Interactive portfolio project card with illustrative mockup, hover lift,
+/// focus ring, staggered entry animation, and case-study trigger.
+class ProjectCard extends StatefulWidget {
+  const ProjectCard({
+    super.key,
+    required this.project,
+    required this.index,
+    required this.onTap,
+    this.focusNode,
+  });
+
+  final ProjectModel project;
+  final int index;
+  final VoidCallback onTap;
+  final FocusNode? focusNode;
+
+  @override
+  State<ProjectCard> createState() => _ProjectCardState();
+}
+
+class _ProjectCardState extends State<ProjectCard>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _entryController;
+  late final Animation<double> _opacity;
+  late final Animation<Offset> _slide;
+  bool _hovered = false;
+  bool _focused = false;
+  bool _animatedOnce = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _entryController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 420),
+    );
+    _opacity = CurvedAnimation(
+      parent: _entryController,
+      curve: Curves.easeOutCubic,
+    );
+    _slide = Tween<Offset>(
+      begin: const Offset(0, 0.08),
+      end: Offset.zero,
+    ).animate(
+      CurvedAnimation(parent: _entryController, curve: Curves.easeOutCubic),
+    );
+
+    WidgetsBinding.instance.addPostFrameCallback((_) => _startEntry());
+  }
+
+  void _startEntry() {
+    if (!mounted || _animatedOnce) return;
+    _animatedOnce = true;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _entryController.value = 1.0;
+      return;
+    }
+    final delayMs = (widget.index * 55).clamp(0, 330);
+    Future<void>.delayed(Duration(milliseconds: delayMs), () {
+      if (mounted) _entryController.forward();
+    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _entryController.value = 1.0;
+    }
+  }
+
+  @override
+  void dispose() {
+    _entryController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final project = widget.project;
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    final active = _hovered || _focused;
+    final visibleChips = project.techStack.take(4).toList(growable: false);
+    final overflowCount = project.techStack.length - visibleChips.length;
+
+    final card = Semantics(
+      button: true,
+      label: 'View case study for ${project.title}: ${project.subtitle}',
+      child: FocusableActionDetector(
+        focusNode: widget.focusNode,
+        mouseCursor: SystemMouseCursors.click,
+        onShowHoverHighlight: (value) => setState(() => _hovered = value),
+        onShowFocusHighlight: (value) => setState(() => _focused = value),
+        shortcuts: const <ShortcutActivator, Intent>{
+          SingleActivator(LogicalKeyboardKey.enter): ActivateIntent(),
+          SingleActivator(LogicalKeyboardKey.space): ActivateIntent(),
+        },
+        actions: <Type, Action<Intent>>{
+          ActivateIntent: CallbackAction<ActivateIntent>(
+            onInvoke: (_) {
+              widget.onTap();
+              return null;
+            },
+          ),
+        },
+        child: GestureDetector(
+          onTap: widget.onTap,
+          child: AnimatedContainer(
+            duration: disableAnimations
+                ? Duration.zero
+                : const Duration(milliseconds: 180),
+            curve: Curves.easeOut,
+            transform: Matrix4.translationValues(0, active ? -4 : 0, 0),
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: AppColors.cardBackground,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                color: active ? AppColors.primaryAccent : AppColors.border,
+                width: active ? 1.4 : 1.0,
+              ),
+              boxShadow: active
+                  ? [
+                      BoxShadow(
+                        color: AppColors.primaryAccent.withValues(alpha: 0.18),
+                        blurRadius: 24,
+                        offset: const Offset(0, 8),
+                      ),
+                    ]
+                  : const [],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ProjectMockupVisual(
+                  visual: projectVisualForId(project.id),
+                  projectTitle: project.title,
+                  height: 176,
+                ),
+                const SizedBox(height: 18),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    for (final platform in project.platforms)
+                      _PlatformBadge(platform: platform),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  project.title,
+                  style: AppTypography.titleLarge,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  project.subtitle,
+                  style: AppTypography.labelSmall.copyWith(
+                    color: AppColors.primaryAccentHover,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  project.description,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.bodyMedium,
+                ),
+                const SizedBox(height: 16),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final tech in visibleChips) TechChip(label: tech),
+                    if (overflowCount > 0)
+                      TechChip(label: '+$overflowCount', highlighted: true),
+                  ],
+                ),
+                const SizedBox(height: 18),
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        'View case study',
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.labelLarge.copyWith(
+                          color: active
+                              ? AppColors.primaryAccentHover
+                              : AppColors.primaryText,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Icon(
+                      Icons.arrow_forward_rounded,
+                      size: 16,
+                      color: active
+                          ? AppColors.primaryAccentHover
+                          : AppColors.secondaryText,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    if (disableAnimations) return card;
+
+    return FadeTransition(
+      opacity: _opacity,
+      child: SlideTransition(position: _slide, child: card),
+    );
+  }
+}
+
+class _PlatformBadge extends StatelessWidget {
+  const _PlatformBadge({required this.platform});
+
+  final String platform;
+
+  IconData get _icon => switch (platform.toLowerCase()) {
+        'android' => Icons.android_rounded,
+        'ios' => Icons.phone_iphone_rounded,
+        'web' => Icons.language_rounded,
+        _ => Icons.devices_rounded,
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceElevated,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(_icon, size: 12, color: AppColors.primaryAccentHover),
+          const SizedBox(width: 5),
+          Text(
+            platform,
+            style: AppTypography.labelSmall.copyWith(
+              fontSize: 11,
+              color: AppColors.primaryText,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
