@@ -55,6 +55,13 @@ void main() {
         expect(find.text(section), findsWidgets);
       }
 
+      // Verify at 1024px (minimum desktop width) Contact does not overlap Resume
+      tester.view.physicalSize = const Size(1024, 900);
+      await tester.pumpAndSettle();
+      final contactRect = tester.getRect(find.text('Contact').first);
+      final resumeRect = tester.getRect(find.text('Resume'));
+      expect(contactRect.right, lessThan(resumeRect.left));
+
       tester.view.physicalSize = const Size(768, 900);
       await tester.pumpAndSettle();
       expect(find.byIcon(Icons.menu_rounded), findsOneWidget);
@@ -93,7 +100,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Hero metrics & Download Resume button
-      expect(find.text('8+'), findsOneWidget);
+      expect(find.text('7+'), findsOneWidget);
       expect(find.text('6+'), findsOneWidget);
       expect(find.text('12+'), findsOneWidget);
       expect(find.text('Download Resume'), findsOneWidget);

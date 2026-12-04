@@ -86,10 +86,10 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('ProjectFilterProvider', () {
-    test('defaults to All Projects and returns all 9 projects', () {
+    test('defaults to All Projects and returns all 10 projects', () {
       final provider = ProjectFilterProvider();
       expect(provider.selectedCategory, 'All Projects');
-      expect(provider.filteredProjects.length, 9);
+      expect(provider.filteredProjects.length, 10);
     });
 
     test('filters multi-category projects across multiple categories', () {
@@ -101,7 +101,7 @@ void main() {
       provider.selectCategory('Web Applications');
       expect(
         provider.filteredProjects.map((p) => p.title),
-        ['Souqkit', 'Wonderful Group'],
+        ['Unipharma'],
       );
 
       provider.selectCategory('Enterprise');

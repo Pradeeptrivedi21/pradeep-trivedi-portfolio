@@ -14,7 +14,11 @@ abstract final class LaunchHelpers {
   static Future<void> openExternalUrl(String url) async {
     final uri = Uri.tryParse(url);
     if (uri == null) return;
-    await launchUrl(uri, mode: LaunchMode.externalApplication);
+    await launchUrl(
+      uri,
+      mode: LaunchMode.externalApplication,
+      webOnlyWindowName: '_blank',
+    );
   }
 
   static Future<void> openMailTo(String email) async {

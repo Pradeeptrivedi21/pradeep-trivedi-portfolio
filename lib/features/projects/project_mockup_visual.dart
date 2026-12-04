@@ -33,24 +33,31 @@ ProjectVisual projectVisualForId(String projectId) {
   };
 }
 
-/// Renders an illustrative, generic UI mockup in blues and greys for a project.
+/// Renders an illustrative, generic UI mockup in blues and greys for a project,
+/// or real project screenshots when [previewImages] is provided.
 class ProjectMockupVisual extends StatelessWidget {
   const ProjectMockupVisual({
     super.key,
     required this.visual,
     required this.projectTitle,
     this.height = 190,
+    this.previewImages = const [],
   });
 
   final ProjectVisual visual;
   final String projectTitle;
   final double height;
+  final List<String> previewImages;
 
   @override
   Widget build(BuildContext context) {
+    final hasImages = previewImages.isNotEmpty;
+
     return Semantics(
       image: true,
-      label: '$projectTitle illustrative preview',
+      label: hasImages
+          ? '$projectTitle application screenshots'
+          : '$projectTitle illustrative preview',
       child: Container(
         height: height,
         width: double.infinity,
@@ -66,25 +73,87 @@ class ProjectMockupVisual extends StatelessWidget {
               Positioned.fill(
                 child: CustomPaint(painter: _MockupBackgroundPainter()),
               ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
-                child: _buildScene(),
-              ),
-              Positioned(
-                right: 10,
-                bottom: 6,
-                child: Text(
-                  'Illustrative preview',
-                  style: AppTypography.labelSmall.copyWith(
-                    fontSize: 10,
-                    color: AppColors.mutedText,
+              if (hasImages)
+                Padding(
+                  padding: const EdgeInsets.all(10),
+                  child: _buildImageRow(),
+                )
+              else ...[
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
+                  child: _buildScene(),
+                ),
+                Positioned(
+                  right: 10,
+                  bottom: 6,
+                  child: Text(
+                    'Illustrative preview',
+                    style: AppTypography.labelSmall.copyWith(
+                      fontSize: 10,
+                      color: AppColors.mutedText,
+                    ),
                   ),
                 ),
-              ),
+              ],
             ],
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildImageRow() {
+    final visibleImages = previewImages.take(3).toList(growable: false);
+    final extraCount = previewImages.length - visibleImages.length;
+
+    return Stack(
+      children: [
+        Row(
+          children: [
+            for (var i = 0; i < visibleImages.length; i++) ...[
+              if (i > 0) const SizedBox(width: 8),
+              Expanded(
+                child: Center(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(7),
+                      child: Image.asset(
+                        visibleImages[i],
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+        if (extraCount > 0)
+          Positioned(
+            right: 4,
+            bottom: 4,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                color: AppColors.cardBackground.withValues(alpha: 0.92),
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(color: AppColors.primaryAccent),
+              ),
+              child: Text(
+                '+$extraCount screens',
+                style: AppTypography.labelSmall.copyWith(
+                  fontSize: 10,
+                  color: AppColors.primaryText,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 

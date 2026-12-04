@@ -26,7 +26,7 @@ abstract final class PortfolioData {
       '© 2026 Pradeep Trivedi. Built with Flutter Web.';
 
   static const String summary =
-      'Senior Flutter Developer with 8+ years of overall mobile and cross-platform '
+      'Senior Flutter Developer with 7+ years of overall mobile and cross-platform '
       'engineering experience (including 6+ years in Flutter/Dart) building '
       'production-grade Android, iOS, and Web applications. Proven track record of '
       'architecting and delivering 12+ live applications across multi-role ecosystems '
@@ -37,7 +37,7 @@ abstract final class PortfolioData {
 
   // Hero highlights
   static const List<({String value, String label})> heroMetrics = [
-    (value: '8+', label: 'Years Overall Development Experience'),
+    (value: '7+', label: 'Years Overall Development Experience'),
     (value: '6+', label: 'Years Flutter Experience'),
     (value: '12+', label: 'Live Applications'),
   ];
@@ -182,7 +182,7 @@ abstract final class PortfolioData {
       role: 'Senior Android & Flutter Developer',
       company: 'Horizon Infotech Pvt. Ltd.',
       location: 'Ahmedabad, India',
-      period: 'January 2020 – September 2023',
+      period: 'June 2020 – September 2023',
       highlights: [
         'Architected and delivered 8+ production mobile and cross-platform applications across Android, iOS, and Web.',
         'Built and scaled Flutter applications alongside native Kotlin/Java Android apps using MVVM, Room, Retrofit, and Dio.',
@@ -195,7 +195,7 @@ abstract final class PortfolioData {
       role: 'Junior Android Developer',
       company: 'Orange Techsol Pvt. Ltd.',
       location: 'Ahmedabad, India',
-      period: 'May 2018 – January 2020',
+      period: 'Dec 2019 – June 2020',
       highlights: [
         'Developed native Android applications using Java and Kotlin with RESTful API integration and JSON parsing.',
         'Implemented offline data persistence using SQLite and applied OOP and clean coding fundamentals.',

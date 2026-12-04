@@ -1,15 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../core/constants/app_breakpoints.dart';
 import '../../core/constants/portfolio_data.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/utils/launch_helpers.dart';
+import '../../core/widgets/hover_card.dart';
+import '../../core/widgets/primary_button.dart';
 import '../../core/widgets/responsive_layout.dart';
 import '../../core/widgets/scroll_reveal.dart';
 import '../../core/widgets/section_header.dart';
+import '../../providers/resume_provider.dart';
 import '../admin/admin_dialog.dart';
 
-/// Contact cards (email, phone, location, LinkedIn) and footer with Phase 4 admin lock icon.
+/// Contact CTA banner, 4 contact cards, and footer with admin lock icon.
 class ContactSection extends StatelessWidget {
   const ContactSection({super.key});
 
@@ -29,6 +33,8 @@ class ContactSection extends StatelessWidget {
                 subtitle: PortfolioData.location,
               ),
               const SizedBox(height: 36),
+              const _ContactCtaBanner(),
+              const SizedBox(height: 20),
               LayoutBuilder(
                 builder: (context, constraints) {
                   final columns = context.isDesktop
@@ -65,7 +71,7 @@ class ContactSection extends StatelessWidget {
                       ),
                       SizedBox(
                         width: cardWidth,
-                        child: _ContactCard(
+                        child: const _ContactCard(
                           icon: Icons.location_on_outlined,
                           title: 'Location',
                           value: PortfolioData.location,
@@ -112,7 +118,80 @@ class ContactSection extends StatelessWidget {
   }
 }
 
-class _ContactCard extends StatefulWidget {
+class _ContactCtaBanner extends StatelessWidget {
+  const _ContactCtaBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    final isDesktop = context.isDesktop;
+    final resumeProvider = context.watch<ResumeProvider>();
+
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(isDesktop ? 28 : 22),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            AppColors.surfaceElevated,
+            AppColors.cardBackground,
+            AppColors.primaryAccentSoft,
+          ],
+        ),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: AppColors.primaryAccent.withValues(alpha: 0.4),
+        ),
+      ),
+      child: Wrap(
+        spacing: 20,
+        runSpacing: 16,
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  "Let's Build Something Impactful",
+                  style: AppTypography.titleLarge,
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'Looking for a Senior Flutter Developer to architect or scale your Android, iOS, or Web product? Reach out directly.',
+                  style: AppTypography.bodyMedium,
+                ),
+              ],
+            ),
+          ),
+          Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: [
+              PrimaryButton(
+                label: 'Email Me',
+                icon: Icons.mail_outline_rounded,
+                onPressed: () => LaunchHelpers.openMailTo(PortfolioData.email),
+              ),
+              PrimaryButton(
+                label: 'Resume PDF',
+                variant: PrimaryButtonVariant.outlined,
+                icon: Icons.download_rounded,
+                isLoading: resumeProvider.isLoading,
+                onPressed: () => LaunchHelpers.openResume(resumeProvider),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ContactCard extends StatelessWidget {
   const _ContactCard({
     required this.icon,
     required this.title,
@@ -128,66 +207,41 @@ class _ContactCard extends StatefulWidget {
   final VoidCallback? onTap;
 
   @override
-  State<_ContactCard> createState() => _ContactCardState();
-}
-
-class _ContactCardState extends State<_ContactCard> {
-  bool _hovered = false;
-
-  @override
   Widget build(BuildContext context) {
-    final interactive = widget.onTap != null;
+    final interactive = onTap != null;
     return Semantics(
       button: interactive,
-      label: widget.semanticsLabel,
-      child: MouseRegion(
-        cursor: interactive ? SystemMouseCursors.click : SystemMouseCursors.basic,
-        onEnter: (_) => setState(() => _hovered = true),
-        onExit: (_) => setState(() => _hovered = false),
-        child: GestureDetector(
-          onTap: widget.onTap,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 160),
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: _hovered && interactive
-                  ? AppColors.surfaceElevated
-                  : AppColors.cardBackground,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: _hovered && interactive
-                    ? AppColors.primaryAccent
-                    : AppColors.border,
+      label: semanticsLabel,
+      child: HoverCard(
+        padding: const EdgeInsets.all(20),
+        borderRadius: 16,
+        onTap: onTap,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: AppColors.primaryAccentSoft,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(
+                icon,
+                size: 20,
+                color: AppColors.primaryAccentHover,
               ),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: AppColors.primaryAccentSoft,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Icon(
-                    widget.icon,
-                    size: 20,
-                    color: AppColors.primaryAccentHover,
-                  ),
-                ),
-                const SizedBox(height: 14),
-                Text(widget.title, style: AppTypography.labelSmall),
-                const SizedBox(height: 4),
-                Text(
-                  widget.value,
-                  style: AppTypography.bodyMedium.copyWith(
-                    color: AppColors.primaryText,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ],
+            const SizedBox(height: 14),
+            Text(title, style: AppTypography.labelSmall),
+            const SizedBox(height: 4),
+            Text(
+              value,
+              style: AppTypography.bodyMedium.copyWith(
+                color: AppColors.primaryText,
+                fontWeight: FontWeight.w500,
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );

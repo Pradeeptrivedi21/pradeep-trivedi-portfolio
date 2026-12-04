@@ -6,11 +6,13 @@ class ScrollReveal extends StatefulWidget {
     super.key,
     required this.child,
     this.duration = const Duration(milliseconds: 500),
+    this.delay = Duration.zero,
     this.offsetY = 18.0,
   });
 
   final Widget child;
   final Duration duration;
+  final Duration delay;
   final double offsetY;
 
   @override
@@ -78,7 +80,13 @@ class _ScrollRevealState extends State<ScrollReveal>
   void _reveal() {
     if (_hasRevealed || !mounted) return;
     _hasRevealed = true;
-    _controller.forward();
+    if (widget.delay == Duration.zero) {
+      _controller.forward();
+    } else {
+      Future<void>.delayed(widget.delay, () {
+        if (mounted) _controller.forward();
+      });
+    }
   }
 
   @override

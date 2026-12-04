@@ -27,3 +27,4 @@ flutter:
   uses-material-design: true
   assets:
     - assets/resume/Pradeep_Trivedi_Resume.pdf
+    - assets/images/projects/

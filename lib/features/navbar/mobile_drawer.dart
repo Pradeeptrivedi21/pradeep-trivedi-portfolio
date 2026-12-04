@@ -1,14 +1,18 @@
+import 'dart:math' as math;
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../core/constants/portfolio_data.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/utils/animation_helpers.dart';
 import '../../core/utils/launch_helpers.dart';
 import '../../core/widgets/primary_button.dart';
 import '../../providers/navigation_provider.dart';
 import '../../providers/resume_provider.dart';
 import 'navbar_widget.dart';
 
-/// Responsive slide-down drawer for mobile and tablet viewports (< 1024px).
+/// Responsive slide-in right sidebar drawer for mobile and tablet viewports (< 1024px).
 class MobileDrawer extends StatelessWidget {
   const MobileDrawer({super.key});
 
@@ -21,6 +25,10 @@ class MobileDrawer extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
+    final reduceMotion = shouldReduceMotion(context);
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final drawerWidth = math.min(310.0, screenWidth * 0.84);
+
     return Positioned.fill(
       top: NavbarWidget.height,
       child: Stack(
@@ -30,50 +38,100 @@ class MobileDrawer extends StatelessWidget {
             label: 'Dismiss navigation menu',
             child: GestureDetector(
               onTap: navProvider.closeDrawer,
-              child: Container(
-                color: Colors.black.withValues(alpha: 0.6),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
+                child: Container(
+                  color: Colors.black.withValues(alpha: 0.65),
+                ),
               ),
             ),
           ),
-          Container(
-            width: double.infinity,
-            constraints: const BoxConstraints(maxHeight: 520),
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-            decoration: const BoxDecoration(
-              color: AppColors.cardBackground,
-              border: Border(
-                bottom: BorderSide(color: AppColors.border),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TweenAnimationBuilder<Offset>(
+              tween: Tween<Offset>(
+                begin: reduceMotion ? Offset.zero : const Offset(1.0, 0.0),
+                end: Offset.zero,
               ),
-            ),
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final section in navProvider.sections) ...[
-                    _DrawerNavItem(
-                      label: section,
-                      icon: navIconForSection(section),
-                      isActive: navProvider.activeSection == section,
-                      onTap: () => navProvider.scrollTo(section),
-                    ),
-                    const SizedBox(height: 6),
-                  ],
-                  const SizedBox(height: 10),
-                  Semantics(
-                    button: true,
-                    label: 'Download Resume PDF',
-                    child: PrimaryButton(
-                      label: 'Download Resume',
-                      icon: Icons.download_rounded,
-                      isLoading: resumeProvider.isLoading,
-                      onPressed: () {
-                        navProvider.closeDrawer();
-                        LaunchHelpers.openResume(resumeProvider);
-                      },
-                    ),
+              duration: reduceMotion
+                  ? Duration.zero
+                  : const Duration(milliseconds: 220),
+              curve: Curves.easeOutCubic,
+              builder: (context, offset, child) => FractionalTranslation(
+                translation: offset,
+                child: child,
+              ),
+              child: Container(
+                width: drawerWidth,
+                height: double.infinity,
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+                decoration: const BoxDecoration(
+                  color: AppColors.cardBackground,
+                  border: Border(
+                    left: BorderSide(color: AppColors.border),
                   ),
-                ],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        Text(
+                          'NAVIGATION',
+                          style: AppTypography.labelSmall.copyWith(
+                            letterSpacing: 1.4,
+                            color: AppColors.primaryAccentHover,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const Spacer(),
+                        Text(
+                          PortfolioData.monogram,
+                          style: AppTypography.labelLarge.copyWith(
+                            color: AppColors.mutedText,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    const Divider(color: AppColors.border, height: 1),
+                    const SizedBox(height: 14),
+                    Expanded(
+                      child: SingleChildScrollView(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            for (final section in navProvider.sections) ...[
+                              _DrawerNavItem(
+                                label: section,
+                                icon: navIconForSection(section),
+                                isActive: navProvider.activeSection == section,
+                                onTap: () => navProvider.scrollTo(section),
+                              ),
+                              const SizedBox(height: 8),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    const Divider(color: AppColors.border, height: 1),
+                    const SizedBox(height: 14),
+                    Semantics(
+                      button: true,
+                      label: 'Download Resume PDF',
+                      child: PrimaryButton(
+                        label: 'Download Resume',
+                        icon: Icons.download_rounded,
+                        isLoading: resumeProvider.isLoading,
+                        onPressed: () {
+                          navProvider.closeDrawer();
+                          LaunchHelpers.openResume(resumeProvider);
+                        },
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -126,12 +184,24 @@ class _DrawerNavItemState extends State<_DrawerNavItem> {
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
                 color: active
-                    ? AppColors.primaryAccent.withValues(alpha: 0.5)
+                    ? AppColors.primaryAccent.withValues(alpha: 0.55)
                     : AppColors.border,
               ),
             ),
             child: Row(
               children: [
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 160),
+                  width: 3,
+                  height: 18,
+                  decoration: BoxDecoration(
+                    color: active
+                        ? AppColors.primaryAccentHover
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                ),
+                const SizedBox(width: 10),
                 Icon(
                   widget.icon,
                   size: 18,

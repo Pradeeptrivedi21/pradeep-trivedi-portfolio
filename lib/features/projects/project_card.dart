@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/utils/launch_helpers.dart';
 import '../../core/widgets/tech_chip.dart';
 import '../../models/project_model.dart';
 import 'project_mockup_visual.dart';
@@ -121,18 +122,26 @@ class _ProjectCardState extends State<ProjectCard>
             transform: Matrix4.translationValues(0, active ? -4 : 0, 0),
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: AppColors.cardBackground,
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: active
+                    ? [AppColors.surfaceElevated, AppColors.cardBackground]
+                    : [AppColors.cardBackground, AppColors.cardBackground],
+              ),
               borderRadius: BorderRadius.circular(18),
               border: Border.all(
-                color: active ? AppColors.primaryAccent : AppColors.border,
+                color: active
+                    ? AppColors.primaryAccent.withValues(alpha: 0.85)
+                    : AppColors.border,
                 width: active ? 1.4 : 1.0,
               ),
               boxShadow: active
                   ? [
                       BoxShadow(
-                        color: AppColors.primaryAccent.withValues(alpha: 0.18),
-                        blurRadius: 24,
-                        offset: const Offset(0, 8),
+                        color: AppColors.primaryAccent.withValues(alpha: 0.2),
+                        blurRadius: 26,
+                        offset: const Offset(0, 10),
                       ),
                     ]
                   : const [],
@@ -144,6 +153,7 @@ class _ProjectCardState extends State<ProjectCard>
                   visual: projectVisualForId(project.id),
                   projectTitle: project.title,
                   height: 176,
+                  previewImages: project.previewImages,
                 ),
                 const SizedBox(height: 18),
                 Wrap(
@@ -184,6 +194,32 @@ class _ProjectCardState extends State<ProjectCard>
                       TechChip(label: '+$overflowCount', highlighted: true),
                   ],
                 ),
+                if (project.appStoreUrl != null ||
+                    project.playStoreUrl != null) ...[
+                  const SizedBox(height: 14),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      if (project.appStoreUrl != null)
+                        _StoreLinkChip(
+                          label: 'Download on the App Store',
+                          icon: Icons.apple_rounded,
+                          onTap: () => LaunchHelpers.openExternalUrl(
+                            project.appStoreUrl!,
+                          ),
+                        ),
+                      if (project.playStoreUrl != null)
+                        _StoreLinkChip(
+                          label: 'Get it on Google Play',
+                          icon: Icons.shop_rounded,
+                          onTap: () => LaunchHelpers.openExternalUrl(
+                            project.playStoreUrl!,
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
                 const SizedBox(height: 18),
                 Row(
                   children: [
@@ -258,6 +294,76 @@ class _PlatformBadge extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _StoreLinkChip extends StatefulWidget {
+  const _StoreLinkChip({
+    required this.label,
+    required this.icon,
+    required this.onTap,
+  });
+
+  final String label;
+  final IconData icon;
+  final VoidCallback onTap;
+
+  @override
+  State<_StoreLinkChip> createState() => _StoreLinkChipState();
+}
+
+class _StoreLinkChipState extends State<_StoreLinkChip> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: widget.label,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => setState(() => _hovered = true),
+        onExit: (_) => setState(() => _hovered = false),
+        child: GestureDetector(
+          onTap: widget.onTap,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 160),
+            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+            decoration: BoxDecoration(
+              color: _hovered
+                  ? AppColors.primaryAccentSoft
+                  : AppColors.surfaceElevated,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(
+                color: _hovered ? AppColors.primaryAccent : AppColors.borderHover,
+              ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  widget.icon,
+                  size: 14,
+                  color: AppColors.primaryAccentHover,
+                ),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    widget.label,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.labelSmall.copyWith(
+                      fontSize: 11.5,
+                      color: AppColors.primaryText,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
