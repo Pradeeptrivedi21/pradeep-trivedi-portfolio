@@ -136,12 +136,14 @@ class _ProjectDetailDialogState extends State<ProjectDetailDialog> {
                       ),
                       if (!hasSubApps &&
                           (project.appStoreUrl != null ||
-                              project.playStoreUrl != null)) ...[
+                              project.playStoreUrl != null ||
+                              project.webUrl != null)) ...[
                         const SizedBox(height: 20),
                         _StoreButtonsRow(
                           title: project.title,
                           appStoreUrl: project.appStoreUrl,
                           playStoreUrl: project.playStoreUrl,
+                          webUrl: project.webUrl,
                         ),
                       ],
                       const SizedBox(height: 24),
@@ -204,11 +206,13 @@ class _StoreButtonsRow extends StatelessWidget {
     required this.title,
     this.appStoreUrl,
     this.playStoreUrl,
+    this.webUrl,
   });
 
   final String title;
   final String? appStoreUrl;
   final String? playStoreUrl;
+  final String? webUrl;
 
   @override
   Widget build(BuildContext context) {
@@ -235,6 +239,17 @@ class _StoreButtonsRow extends StatelessWidget {
               variant: PrimaryButtonVariant.outlined,
               icon: Icons.shop_rounded,
               onPressed: () => LaunchHelpers.openExternalUrl(playStoreUrl!),
+            ),
+          ),
+        if (webUrl != null)
+          Semantics(
+            button: true,
+            label: 'Visit $title website',
+            child: PrimaryButton(
+              label: 'Visit Website',
+              variant: PrimaryButtonVariant.outlined,
+              icon: Icons.language_rounded,
+              onPressed: () => LaunchHelpers.openExternalUrl(webUrl!),
             ),
           ),
       ],

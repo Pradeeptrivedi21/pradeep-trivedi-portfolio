@@ -2,9 +2,8 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../utils/animation_helpers.dart';
 
-/// Renders a deep-black (#050505) canvas with a subtle, deterministic
-/// circuit-board pattern, top ambient Electric Blue glow, and gentle animated
-/// signal pulses (disabled automatically under reduced motion or widget tests).
+/// Renders a deep-navy/black futuristic canvas with subtle curved blue/cyan
+/// lighting arcs, edge dot-matrix accents, and gentle animated signal pulses.
 class CircuitBackground extends StatefulWidget {
   const CircuitBackground({super.key, required this.child});
 
@@ -24,7 +23,7 @@ class _CircuitBackgroundState extends State<CircuitBackground>
     super.initState();
     _pulseController = AnimationController(
       vsync: this,
-      duration: const Duration(seconds: 7),
+      duration: const Duration(seconds: 8),
     );
   }
 
@@ -39,7 +38,7 @@ class _CircuitBackgroundState extends State<CircuitBackground>
       }
     } else if (!_loopRunning) {
       _loopRunning = true;
-      _pulseController.repeat();
+      _pulseController.repeat(reverse: true);
     }
   }
 
@@ -52,12 +51,22 @@ class _CircuitBackgroundState extends State<CircuitBackground>
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: const BoxDecoration(color: AppColors.background),
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            AppColors.background,
+            AppColors.backgroundDeep,
+            AppColors.background,
+          ],
+        ),
+      ),
       child: AnimatedBuilder(
         animation: _pulseController,
         builder: (context, child) {
           return CustomPaint(
-            painter: _CircuitPainter(progress: _pulseController.value),
+            painter: _FuturisticLightingPainter(progress: _pulseController.value),
             child: child,
           );
         },
@@ -67,98 +76,100 @@ class _CircuitBackgroundState extends State<CircuitBackground>
   }
 }
 
-class _CircuitPainter extends CustomPainter {
-  const _CircuitPainter({required this.progress});
+class _FuturisticLightingPainter extends CustomPainter {
+  const _FuturisticLightingPainter({required this.progress});
 
   final double progress;
 
   @override
   void paint(Canvas canvas, Size size) {
-    // Subtle top radial Electric Blue ambient atmosphere
-    final topGlow = Paint()
+    final shift = (progress - 0.5) * 24.0;
+
+    // Top-right hero ambient electric/cyan blue glow
+    final heroGlow = Paint()
       ..shader = RadialGradient(
-        center: const Alignment(0.15, -0.88),
-        radius: 1.05,
+        center: const Alignment(0.55, -0.78),
+        radius: 0.95,
         colors: [
-          AppColors.primaryAccent.withValues(alpha: 0.11),
-          AppColors.primaryAccent.withValues(alpha: 0.03),
+          AppColors.primaryAccent.withValues(alpha: 0.22),
+          AppColors.cyanAccent.withValues(alpha: 0.06),
           Colors.transparent,
         ],
-        stops: const [0.0, 0.45, 1.0],
+        stops: const [0.0, 0.42, 1.0],
       ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
-    canvas.drawRect(Rect.fromLTWH(0, 0, size.width, size.height), topGlow);
+    canvas.drawRect(Rect.fromLTWH(0, 0, size.width, size.height), heroGlow);
 
-    final gridPaint = Paint()
-      ..color = AppColors.border.withValues(alpha: 0.25)
-      ..strokeWidth = 0.8
-      ..style = PaintingStyle.stroke;
+    // Top-left subtle blue corner rim glow
+    final leftGlow = Paint()
+      ..shader = RadialGradient(
+        center: Alignment(-0.92, -0.88 + (shift * 0.001)),
+        radius: 0.55,
+        colors: [
+          AppColors.primaryAccent.withValues(alpha: 0.16),
+          Colors.transparent,
+        ],
+      ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
+    canvas.drawRect(Rect.fromLTWH(0, 0, size.width, size.height), leftGlow);
 
-    final tracePaint = Paint()
-      ..color = AppColors.border.withValues(alpha: 0.42)
-      ..strokeWidth = 1.0
-      ..style = PaintingStyle.stroke;
+    // Subtle curved blue neon arc in upper viewport
+    final arcPaint = Paint()
+      ..shader = LinearGradient(
+        colors: [
+          Colors.transparent,
+          AppColors.primaryAccentHover.withValues(alpha: 0.22),
+          AppColors.cyanAccent.withValues(alpha: 0.18),
+          Colors.transparent,
+        ],
+      ).createShader(Rect.fromLTWH(0, 0, size.width, 640))
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4;
 
-    final nodePaint = Paint()
-      ..color = AppColors.primaryAccent.withValues(alpha: 0.24)
+    final arcPath = Path()
+      ..moveTo(size.width * 0.15, 110 + shift * 0.4)
+      ..quadraticBezierTo(
+        size.width * 0.55,
+        28 + shift * 0.2,
+        size.width * 0.95,
+        240 - shift * 0.3,
+      );
+    canvas.drawPath(arcPath, arcPaint);
+
+    // Subtle edge dot-matrix grid on left & right margins (matching reference)
+    final dotPaint = Paint()
+      ..color = AppColors.cyanAccent.withValues(alpha: 0.16)
       ..style = PaintingStyle.fill;
 
-    final ringPaint = Paint()
-      ..color = AppColors.primaryAccent.withValues(alpha: 0.16)
-      ..strokeWidth = 1.0
-      ..style = PaintingStyle.stroke;
+    const double dotGap = 16.0;
+    for (var row = 0; row < 12; row++) {
+      for (var col = 0; col < 4; col++) {
+        final y = 130.0 + row * dotGap;
+        if (y < size.height) {
+          canvas.drawCircle(Offset(18.0 + col * dotGap, y), 1.3, dotPaint);
+          if (size.width > 600) {
+            canvas.drawCircle(
+              Offset(size.width - 18.0 - col * dotGap, y),
+              1.3,
+              dotPaint,
+            );
+          }
+        }
+      }
+    }
 
-    const double step = 96.0;
-
-    // Subtle orthogonal technical grid
+    // Subtle orthogonal technical grid lines
+    final gridPaint = Paint()
+      ..color = AppColors.border.withValues(alpha: 0.16)
+      ..strokeWidth = 0.7;
+    const double step = 110.0;
     for (double x = 0; x <= size.width; x += step) {
       canvas.drawLine(Offset(x, 0), Offset(x, size.height), gridPaint);
     }
     for (double y = 0; y <= size.height; y += step) {
       canvas.drawLine(Offset(0, y), Offset(size.width, y), gridPaint);
     }
-
-    // Deterministic circuit traces and nodes at staggered intersections
-    int rowIndex = 0;
-    for (double y = step; y < size.height; y += step * 2) {
-      int colIndex = 0;
-      for (double x = step; x < size.width; x += step * 2) {
-        final offsetX = ((rowIndex + colIndex) % 2 == 0) ? 0.0 : step * 0.5;
-        final start = Offset(x + offsetX, y);
-        final elbow = Offset(start.dx + 32, start.dy);
-        final end = Offset(
-          elbow.dx + 16,
-          elbow.dy + ((colIndex % 2 == 0) ? 24 : -24),
-        );
-
-        final path = Path()
-          ..moveTo(start.dx, start.dy)
-          ..lineTo(elbow.dx, elbow.dy)
-          ..lineTo(end.dx, end.dy);
-        canvas.drawPath(path, tracePaint);
-
-        canvas.drawCircle(start, 2.2, nodePaint);
-        canvas.drawCircle(end, 3.0, ringPaint);
-
-        // Subtle traveling blue signal pulse on every 3rd trace
-        if (progress > 0 && (rowIndex + colIndex) % 3 == 0) {
-          final localT = (progress + (rowIndex * 0.17 + colIndex * 0.23)) % 1.0;
-          final pulsePos = localT < 0.65
-              ? Offset.lerp(start, elbow, localT / 0.65)!
-              : Offset.lerp(elbow, end, (localT - 0.65) / 0.35)!;
-          canvas.drawCircle(
-            pulsePos,
-            2.4,
-            Paint()
-              ..color = AppColors.primaryAccentHover.withValues(alpha: 0.45),
-          );
-        }
-        colIndex++;
-      }
-      rowIndex++;
-    }
   }
 
   @override
-  bool shouldRepaint(covariant _CircuitPainter oldDelegate) =>
+  bool shouldRepaint(covariant _FuturisticLightingPainter oldDelegate) =>
       oldDelegate.progress != progress;
 }

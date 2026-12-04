@@ -4,6 +4,7 @@ import '../../core/constants/app_breakpoints.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/animation_helpers.dart';
 import '../../core/widgets/circuit_background.dart';
+import '../../core/widgets/hero_scroll_indicator.dart';
 import '../../core/widgets/tech_marquee.dart';
 import '../../providers/navigation_provider.dart';
 import '../about/about_section.dart';
@@ -119,6 +120,9 @@ class _HomePageState extends State<HomePage> {
                     child: const HeroSection(),
                   ),
                   const TechMarquee(),
+                  HeroScrollIndicator(
+                    onTap: () => navProvider.scrollTo('About'),
+                  ),
                   KeyedSubtree(
                     key: sectionKey('About'),
                     child: const AboutSection(),

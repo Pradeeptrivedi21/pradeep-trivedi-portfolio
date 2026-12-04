@@ -161,7 +161,13 @@ class _ProjectCardState extends State<ProjectCard>
                   runSpacing: 6,
                   children: [
                     for (final platform in project.platforms)
-                      _PlatformBadge(platform: platform),
+                      _PlatformBadge(
+                        platform: platform,
+                        onTap: (platform.toLowerCase() == 'web' &&
+                                project.webUrl != null)
+                            ? () => LaunchHelpers.openExternalUrl(project.webUrl!)
+                            : null,
+                      ),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -195,7 +201,8 @@ class _ProjectCardState extends State<ProjectCard>
                   ],
                 ),
                 if (project.appStoreUrl != null ||
-                    project.playStoreUrl != null) ...[
+                    project.playStoreUrl != null ||
+                    project.webUrl != null) ...[
                   const SizedBox(height: 14),
                   Wrap(
                     spacing: 8,
@@ -215,6 +222,14 @@ class _ProjectCardState extends State<ProjectCard>
                           icon: Icons.shop_rounded,
                           onTap: () => LaunchHelpers.openExternalUrl(
                             project.playStoreUrl!,
+                          ),
+                        ),
+                      if (project.webUrl != null)
+                        _StoreLinkChip(
+                          label: 'Visit Website',
+                          icon: Icons.language_rounded,
+                          onTap: () => LaunchHelpers.openExternalUrl(
+                            project.webUrl!,
                           ),
                         ),
                     ],
@@ -260,12 +275,20 @@ class _ProjectCardState extends State<ProjectCard>
   }
 }
 
-class _PlatformBadge extends StatelessWidget {
-  const _PlatformBadge({required this.platform});
+class _PlatformBadge extends StatefulWidget {
+  const _PlatformBadge({required this.platform, this.onTap});
 
   final String platform;
+  final VoidCallback? onTap;
 
-  IconData get _icon => switch (platform.toLowerCase()) {
+  @override
+  State<_PlatformBadge> createState() => _PlatformBadgeState();
+}
+
+class _PlatformBadgeState extends State<_PlatformBadge> {
+  bool _hovered = false;
+
+  IconData get _icon => switch (widget.platform.toLowerCase()) {
         'android' => Icons.android_rounded,
         'ios' => Icons.phone_iphone_rounded,
         'web' => Icons.language_rounded,
@@ -274,12 +297,20 @@ class _PlatformBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final interactive = widget.onTap != null;
+    final badge = AnimatedContainer(
+      duration: const Duration(milliseconds: 160),
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(
-        color: AppColors.surfaceElevated,
+        color: (_hovered && interactive)
+            ? AppColors.primaryAccentSoft
+            : AppColors.surfaceElevated,
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(
+          color: (_hovered && interactive)
+              ? AppColors.primaryAccent
+              : AppColors.border,
+        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -287,13 +318,37 @@ class _PlatformBadge extends StatelessWidget {
           Icon(_icon, size: 12, color: AppColors.primaryAccentHover),
           const SizedBox(width: 5),
           Text(
-            platform,
+            widget.platform,
             style: AppTypography.labelSmall.copyWith(
               fontSize: 11,
               color: AppColors.primaryText,
             ),
           ),
+          if (interactive) ...[
+            const SizedBox(width: 4),
+            const Icon(
+              Icons.open_in_new_rounded,
+              size: 10,
+              color: AppColors.primaryAccentHover,
+            ),
+          ],
         ],
+      ),
+    );
+
+    if (!interactive) return badge;
+
+    return Semantics(
+      button: true,
+      label: 'Open ${widget.platform} website',
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => setState(() => _hovered = true),
+        onExit: (_) => setState(() => _hovered = false),
+        child: GestureDetector(
+          onTap: widget.onTap,
+          child: badge,
+        ),
       ),
     );
   }

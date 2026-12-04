@@ -48,7 +48,7 @@ void main() {
       await tester.tap(find.text('FinTech'));
       await tester.pumpAndSettle();
       expect(find.byType(ProjectCard), findsNWidgets(1));
-      expect(find.text('ZibaaPay'), findsOneWidget);
+      expect(find.text('FinERP Mechanic Performance'), findsOneWidget);
 
       await tester.tap(find.text('Enterprise'));
       await tester.pumpAndSettle();
@@ -85,12 +85,12 @@ void main() {
       await tester.pumpAndSettle();
 
       // Close via Escape
-      await tester.ensureVisible(find.text('ZibaaPay'));
+      await tester.ensureVisible(find.text('FinERP Mechanic Performance'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('ZibaaPay'));
+      await tester.tap(find.text('FinERP Mechanic Performance'));
       await tester.pumpAndSettle();
       expect(find.byType(ProjectDetailDialog), findsOneWidget);
-      expect(filterProvider.selectedProject?.id, 'zibaapay');
+      expect(filterProvider.selectedProject?.id, 'finerp-mechanic-performance');
 
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await tester.pumpAndSettle();
@@ -98,7 +98,7 @@ void main() {
       expect(filterProvider.selectedProject, isNull);
 
       // Close via X button
-      await tester.tap(find.text('ZibaaPay'));
+      await tester.tap(find.text('FinERP Mechanic Performance'));
       await tester.pumpAndSettle();
       expect(find.byType(ProjectDetailDialog), findsOneWidget);
 
@@ -108,7 +108,7 @@ void main() {
       expect(filterProvider.selectedProject, isNull);
 
       // Close via scrim tap
-      await tester.tap(find.text('ZibaaPay'));
+      await tester.tap(find.text('FinERP Mechanic Performance'));
       await tester.pumpAndSettle();
       expect(find.byType(ProjectDetailDialog), findsOneWidget);
 

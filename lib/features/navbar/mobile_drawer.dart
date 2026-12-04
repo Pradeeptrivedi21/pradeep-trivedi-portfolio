@@ -65,10 +65,12 @@ class MobileDrawer extends StatelessWidget {
                 width: drawerWidth,
                 height: double.infinity,
                 padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
-                decoration: const BoxDecoration(
-                  color: AppColors.cardBackground,
+                decoration: BoxDecoration(
+                  color: AppColors.cardBackground.withValues(alpha: 0.96),
                   border: Border(
-                    left: BorderSide(color: AppColors.border),
+                    left: BorderSide(
+                      color: AppColors.primaryAccent.withValues(alpha: 0.35),
+                    ),
                   ),
                 ),
                 child: Column(

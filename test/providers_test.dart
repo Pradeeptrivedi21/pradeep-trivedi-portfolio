@@ -96,7 +96,10 @@ void main() {
       final provider = ProjectFilterProvider();
 
       provider.selectCategory('FinTech');
-      expect(provider.filteredProjects.map((p) => p.title), ['ZibaaPay']);
+      expect(
+        provider.filteredProjects.map((p) => p.title),
+        ['FinERP Mechanic Performance'],
+      );
 
       provider.selectCategory('Web Applications');
       expect(

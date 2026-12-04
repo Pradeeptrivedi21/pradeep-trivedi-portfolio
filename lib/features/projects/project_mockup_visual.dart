@@ -21,7 +21,7 @@ enum ProjectVisual {
 ProjectVisual projectVisualForId(String projectId) {
   return switch (projectId) {
     'valezo-ecosystem' => ProjectVisual.ecosystem,
-    'zibaapay' => ProjectVisual.fintech,
+    'finerp-mechanic-performance' => ProjectVisual.fintech,
     'souqkit' => ProjectVisual.marketplace,
     'wonderful-group' => ProjectVisual.enterprise,
     'unipharma' => ProjectVisual.sapRbac,

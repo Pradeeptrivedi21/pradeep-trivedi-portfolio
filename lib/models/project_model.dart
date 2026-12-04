@@ -32,6 +32,7 @@ class ProjectModel {
     this.previewImages = const [],
     this.appStoreUrl,
     this.playStoreUrl,
+    this.webUrl,
     this.subApps = const [],
   });
 
@@ -50,9 +51,10 @@ class ProjectModel {
   /// Optional asset paths for real project screenshots shown on cards and in detail dialogs.
   final List<String> previewImages;
 
-  /// Optional official store download links.
+  /// Optional official store download links and live website URL.
   final String? appStoreUrl;
   final String? playStoreUrl;
+  final String? webUrl;
 
   /// Optional sub-apps for multi-app ecosystem projects (e.g. Customer, Partner, Driver).
   final List<ProjectSubApp> subApps;

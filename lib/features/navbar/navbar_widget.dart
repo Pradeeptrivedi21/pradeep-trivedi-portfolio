@@ -7,14 +7,13 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/utils/animation_helpers.dart';
 import '../../core/utils/launch_helpers.dart';
-import '../../core/widgets/primary_button.dart';
 import '../../providers/navigation_provider.dart';
 import '../../providers/resume_provider.dart';
 
 /// Maps portfolio section names to navigation icons.
 IconData navIconForSection(String section) {
   return switch (section) {
-    'Home' => Icons.home_outlined,
+    'Home' => Icons.home_rounded,
     'About' => Icons.person_outline_rounded,
     'Skills' => Icons.code_rounded,
     'Experience' => Icons.work_outline_rounded,
@@ -25,8 +24,9 @@ IconData navIconForSection(String section) {
   };
 }
 
-/// Sticky frosted-glass top navigation bar with scroll progress indicator,
-/// active-section pill, Resume CTA, and responsive mobile hamburger.
+/// Sticky dark-glass top navigation bar matching the futuristic reference design:
+/// PT• monogram, all 7 nav links with glowing active pill, gradient Resume CTA,
+/// and subtle blue horizon border + scroll progress indicator.
 class NavbarWidget extends StatelessWidget {
   const NavbarWidget({super.key});
 
@@ -47,13 +47,12 @@ class NavbarWidget extends StatelessWidget {
         final offset = hasDimensions ? pos.pixels : 0.0;
         final maxExtent = hasDimensions ? pos.maxScrollExtent : 0.0;
         final isScrolled = offset > 12.0;
-        final progress = maxExtent > 0
-            ? (offset / maxExtent).clamp(0.0, 1.0)
-            : 0.0;
+        final progress =
+            maxExtent > 0 ? (offset / maxExtent).clamp(0.0, 1.0) : 0.0;
 
         return ClipRect(
           child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+            filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
             child: AnimatedContainer(
               duration: shouldReduceMotion(context)
                   ? Duration.zero
@@ -61,20 +60,20 @@ class NavbarWidget extends StatelessWidget {
               height: height,
               decoration: BoxDecoration(
                 color: AppColors.background.withValues(
-                  alpha: isScrolled ? 0.88 : 0.78,
+                  alpha: isScrolled ? 0.88 : 0.68,
                 ),
                 border: Border(
                   bottom: BorderSide(
-                    color: isScrolled
-                        ? AppColors.borderHover.withValues(alpha: 0.7)
-                        : AppColors.border,
+                    color: AppColors.primaryAccent.withValues(
+                      alpha: isScrolled ? 0.42 : 0.22,
+                    ),
                   ),
                 ),
                 boxShadow: isScrolled
                     ? [
                         BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.45),
-                          blurRadius: 20,
+                          color: Colors.black.withValues(alpha: 0.48),
+                          blurRadius: 22,
                           offset: const Offset(0, 6),
                         ),
                       ]
@@ -97,7 +96,7 @@ class NavbarWidget extends StatelessWidget {
                             gradient: LinearGradient(
                               colors: [
                                 AppColors.primaryAccent,
-                                AppColors.primaryAccentHover,
+                                AppColors.cyanAccent,
                               ],
                             ),
                           ),
@@ -121,56 +120,42 @@ class NavbarWidget extends StatelessWidget {
             child: Row(
               children: [
                 _MonogramButton(
-                  onTap: () => navProvider.scrollTo(PortfolioData.navSections.first),
+                  onTap: () =>
+                      navProvider.scrollTo(PortfolioData.navSections.first),
                 ),
                 if (isDesktop) ...[
-                  const SizedBox(width: 20),
+                  const SizedBox(width: 16),
                   Expanded(
                     child: Align(
                       alignment: Alignment.centerRight,
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
                         alignment: Alignment.centerRight,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.cardBackground.withValues(alpha: 0.65),
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(
-                              color: AppColors.border.withValues(alpha: 0.8),
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              for (final section in navProvider.sections)
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 2,
-                                  ),
-                                  child: _NavItem(
-                                    label: section,
-                                    icon: navIconForSection(section),
-                                    isActive: navProvider.activeSection == section,
-                                    onTap: () => navProvider.scrollTo(section),
-                                  ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            for (final section in navProvider.sections)
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 3,
                                 ),
-                            ],
-                          ),
+                                child: _NavItem(
+                                  label: section,
+                                  icon: navIconForSection(section),
+                                  isActive: navProvider.activeSection == section,
+                                  onTap: () => navProvider.scrollTo(section),
+                                ),
+                              ),
+                          ],
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(width: 14),
+                  const SizedBox(width: 16),
                   Semantics(
                     button: true,
                     label: 'Open Resume PDF',
-                    child: PrimaryButton(
-                      label: 'Resume',
-                      icon: Icons.description_outlined,
+                    child: _NavResumeButton(
                       isLoading: resumeProvider.isLoading,
                       onPressed: () => LaunchHelpers.openResume(resumeProvider),
                     ),
@@ -182,6 +167,102 @@ class NavbarWidget extends StatelessWidget {
                     onTap: navProvider.toggleDrawer,
                   ),
                 ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _NavResumeButton extends StatefulWidget {
+  const _NavResumeButton({
+    required this.isLoading,
+    required this.onPressed,
+  });
+
+  final bool isLoading;
+  final VoidCallback onPressed;
+
+  @override
+  State<_NavResumeButton> createState() => _NavResumeButtonState();
+}
+
+class _NavResumeButtonState extends State<_NavResumeButton> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final reduceMotion = shouldReduceMotion(context);
+
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: GestureDetector(
+        onTap: widget.isLoading ? null : widget.onPressed,
+        child: AnimatedScale(
+          scale: (_hovered && !reduceMotion) ? 1.03 : 1.0,
+          duration: reduceMotion
+              ? Duration.zero
+              : const Duration(milliseconds: 160),
+          child: AnimatedContainer(
+            duration: reduceMotion
+                ? Duration.zero
+                : const Duration(milliseconds: 180),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: _hovered
+                    ? [AppColors.primaryAccentHover, AppColors.cyanAccent]
+                    : [AppColors.primaryAccent, const Color(0xFF0284C7)],
+              ),
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(
+                color: AppColors.cyanAccent.withValues(alpha: _hovered ? 0.9 : 0.55),
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.primaryAccent.withValues(
+                    alpha: _hovered ? 0.5 : 0.32,
+                  ),
+                  blurRadius: _hovered ? 22 : 14,
+                  offset: const Offset(0, 3),
+                ),
+              ],
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (widget.isLoading)
+                  const SizedBox(
+                    width: 15,
+                    height: 15,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: AppColors.primaryText,
+                    ),
+                  )
+                else
+                  const Icon(
+                    Icons.description_outlined,
+                    size: 16,
+                    color: AppColors.primaryText,
+                  ),
+                const SizedBox(width: 8),
+                Text(
+                  'Resume',
+                  style: AppTypography.labelLarge.copyWith(fontSize: 13.5),
+                ),
+                const SizedBox(width: 6),
+                const Icon(
+                  Icons.download_rounded,
+                  size: 16,
+                  color: AppColors.primaryText,
+                ),
               ],
             ),
           ),
@@ -216,23 +297,25 @@ class _MonogramButtonState extends State<_MonogramButton> {
           onTap: widget.onTap,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 160),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             decoration: BoxDecoration(
-              color: _hovered ? AppColors.surfaceElevated : AppColors.cardBackground,
-              borderRadius: BorderRadius.circular(12),
+              color: _hovered
+                  ? AppColors.surfaceElevated
+                  : AppColors.cardBackground.withValues(alpha: 0.85),
+              borderRadius: BorderRadius.circular(999),
               border: Border.all(
                 color: _hovered
-                    ? AppColors.primaryAccent
-                    : AppColors.borderHover.withValues(alpha: 0.7),
+                    ? AppColors.cyanAccent.withValues(alpha: 0.8)
+                    : AppColors.primaryAccent.withValues(alpha: 0.4),
               ),
-              boxShadow: _hovered
-                  ? [
-                      BoxShadow(
-                        color: AppColors.primaryAccent.withValues(alpha: 0.25),
-                        blurRadius: 14,
-                      ),
-                    ]
-                  : const [],
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.primaryAccent.withValues(
+                    alpha: _hovered ? 0.3 : 0.14,
+                  ),
+                  blurRadius: 14,
+                ),
+              ],
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -249,11 +332,11 @@ class _MonogramButtonState extends State<_MonogramButton> {
                   width: 7,
                   height: 7,
                   decoration: BoxDecoration(
-                    color: AppColors.primaryAccentHover,
+                    color: AppColors.cyanAccent,
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
-                        color: AppColors.primaryAccent.withValues(alpha: 0.65),
+                        color: AppColors.cyanAccent.withValues(alpha: 0.8),
                         blurRadius: 8,
                       ),
                     ],
@@ -295,7 +378,7 @@ class _NavItemState extends State<_NavItem> {
         ? AppColors.primaryText
         : (_hovered ? AppColors.primaryText : AppColors.secondaryText);
     final iconColor = active
-        ? AppColors.primaryAccentHover
+        ? AppColors.cyanAccent
         : (_hovered ? AppColors.primaryAccentHover : AppColors.secondaryText);
 
     return Semantics(
@@ -310,19 +393,41 @@ class _NavItemState extends State<_NavItem> {
           onTap: widget.onTap,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 160),
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
             decoration: BoxDecoration(
+              gradient: active
+                  ? LinearGradient(
+                      colors: [
+                        AppColors.primaryAccent.withValues(
+                          alpha: _hovered ? 0.34 : 0.24,
+                        ),
+                        AppColors.cyanAccent.withValues(
+                          alpha: _hovered ? 0.18 : 0.10,
+                        ),
+                      ],
+                    )
+                  : null,
               color: active
-                  ? (_hovered
-                      ? AppColors.primaryAccent.withValues(alpha: 0.26)
-                      : AppColors.primaryAccentSoft)
-                  : (_hovered ? AppColors.surfaceElevated : Colors.transparent),
-              borderRadius: BorderRadius.circular(10),
+                  ? null
+                  : (_hovered
+                      ? AppColors.surfaceElevated.withValues(alpha: 0.8)
+                      : Colors.transparent),
+              borderRadius: BorderRadius.circular(999),
               border: Border.all(
-                color: (!active && _hovered)
-                    ? AppColors.primaryAccent.withValues(alpha: 0.45)
-                    : Colors.transparent,
+                color: active
+                    ? AppColors.cyanAccent.withValues(alpha: 0.72)
+                    : (_hovered
+                        ? AppColors.primaryAccent.withValues(alpha: 0.4)
+                        : Colors.transparent),
               ),
+              boxShadow: active
+                  ? [
+                      BoxShadow(
+                        color: AppColors.primaryAccent.withValues(alpha: 0.28),
+                        blurRadius: 14,
+                      ),
+                    ]
+                  : const [],
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -373,10 +478,14 @@ class _HamburgerButtonState extends State<_HamburgerButton> {
             duration: const Duration(milliseconds: 160),
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: _hovered ? AppColors.surfaceElevated : AppColors.cardBackground,
-              borderRadius: BorderRadius.circular(10),
+              color: _hovered
+                  ? AppColors.surfaceElevated
+                  : AppColors.cardBackground.withValues(alpha: 0.85),
+              borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: _hovered ? AppColors.primaryAccent : AppColors.border,
+                color: _hovered
+                    ? AppColors.cyanAccent
+                    : AppColors.primaryAccent.withValues(alpha: 0.35),
               ),
             ),
             child: Icon(

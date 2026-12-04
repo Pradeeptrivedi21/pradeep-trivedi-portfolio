@@ -5,33 +5,27 @@ import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
 import '../utils/animation_helpers.dart';
 import 'responsive_layout.dart';
+import 'tech_logo_icon.dart';
 
-/// Technology item rendered inside [TechMarquee].
-class MarqueeTechItem {
-  const MarqueeTechItem({required this.label, required this.icon});
-
-  final String label;
-  final IconData icon;
-}
-
-/// Seamless, hover-pausable infinite technology marquee in the dark + blue theme.
+/// Full-width dark glassmorphism Tech Stack marquee matching the reference design:
+/// Left "Tech Stack / I Work With" label, center seamless infinite icons+labels,
+/// right Pause/Resume circular button.
 class TechMarquee extends StatefulWidget {
   const TechMarquee({super.key});
 
-  static const List<MarqueeTechItem> items = [
-    MarqueeTechItem(label: 'Flutter', icon: Icons.flutter_dash_rounded),
-    MarqueeTechItem(label: 'Dart', icon: Icons.code_rounded),
-    MarqueeTechItem(label: 'Firebase', icon: Icons.local_fire_department_outlined),
-    MarqueeTechItem(label: 'REST APIs', icon: Icons.api_rounded),
-    MarqueeTechItem(label: 'Provider', icon: Icons.layers_outlined),
-    MarqueeTechItem(label: 'Riverpod', icon: Icons.hub_outlined),
-    MarqueeTechItem(label: 'GetX', icon: Icons.bolt_rounded),
-    MarqueeTechItem(label: 'BLoC', icon: Icons.account_tree_outlined),
-    MarqueeTechItem(label: 'Android', icon: Icons.android_rounded),
-    MarqueeTechItem(label: 'iOS', icon: Icons.phone_iphone_rounded),
-    MarqueeTechItem(label: 'Flutter Web', icon: Icons.language_rounded),
-    MarqueeTechItem(label: 'Git', icon: Icons.merge_type_rounded),
-    MarqueeTechItem(label: 'GitHub', icon: Icons.terminal_rounded),
+  static const List<String> technologies = [
+    'Flutter',
+    'Dart',
+    'Firebase',
+    'REST APIs',
+    'Provider',
+    'Riverpod',
+    'GetX',
+    'BLoC',
+    'Android',
+    'iOS',
+    'Git',
+    'GitHub',
   ];
 
   @override
@@ -43,10 +37,11 @@ class _TechMarqueeState extends State<TechMarquee>
   final ScrollController _scrollController = ScrollController();
   late final Ticker _ticker;
   Duration? _lastElapsed;
-  bool _isPaused = false;
+  bool _hoverPaused = false;
+  bool _userPaused = false;
   bool _tickerStarted = false;
 
-  static const double _pixelsPerSecond = 44.0;
+  static const double _pixelsPerSecond = 42.0;
 
   @override
   void initState() {
@@ -70,7 +65,10 @@ class _TechMarqueeState extends State<TechMarquee>
   }
 
   void _onTick(Duration elapsed) {
-    if (!mounted || _isPaused || !_scrollController.hasClients) {
+    if (!mounted ||
+        _hoverPaused ||
+        _userPaused ||
+        !_scrollController.hasClients) {
       _lastElapsed = elapsed;
       return;
     }
@@ -80,9 +78,8 @@ class _TechMarqueeState extends State<TechMarquee>
 
     final dtSeconds = (elapsed - previous).inMicroseconds / 1000000.0;
     final position = _scrollController.position;
-    if (position.maxScrollExtent <= 0) return;
+    if (!position.hasContentDimensions || position.maxScrollExtent <= 0) return;
 
-    // Duplicate track allows seamless wrap-around at half the total scroll extent.
     final loopExtent = position.maxScrollExtent / 2;
     if (loopExtent <= 0) return;
 
@@ -103,99 +100,123 @@ class _TechMarqueeState extends State<TechMarquee>
   @override
   Widget build(BuildContext context) {
     final reduceMotion = shouldReduceMotion(context);
-    final isDesktop = context.isDesktop;
+    final isMobile = context.isMobile;
 
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: isDesktop ? 14 : 10),
+      padding: const EdgeInsets.symmetric(vertical: 10),
       child: ContentContainer(
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          decoration: BoxDecoration(
-            color: AppColors.cardBackground.withValues(alpha: 0.72),
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: AppColors.border),
+          padding: EdgeInsets.symmetric(
+            horizontal: isMobile ? 16 : 22,
+            vertical: 16,
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                AppColors.cardBackground.withValues(alpha: 0.92),
+                AppColors.surfaceElevated.withValues(alpha: 0.84),
+              ],
+            ),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: AppColors.primaryAccent.withValues(alpha: 0.42),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.primaryAccent.withValues(alpha: 0.14),
+                blurRadius: 24,
+                offset: const Offset(0, 8),
+              ),
+            ],
+          ),
+          child: isMobile
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Container(
-                      width: 6,
-                      height: 6,
-                      decoration: const BoxDecoration(
-                        color: AppColors.primaryAccentHover,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: Text(
-                        'CORE TECHNOLOGY STACK',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.labelSmall.copyWith(
-                          letterSpacing: 1.4,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.secondaryText,
+                    Row(
+                      children: [
+                        const Expanded(child: _TechStackHeader(compact: true)),
+                        _PauseButton(
+                          isPaused: _userPaused,
+                          onTap: () => setState(() => _userPaused = !_userPaused),
                         ),
-                      ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    _buildTrack(reduceMotion),
+                  ],
+                )
+              : Row(
+                  children: [
+                    const _TechStackHeader(compact: false),
+                    Container(
+                      width: 1,
+                      height: 46,
+                      margin: const EdgeInsets.symmetric(horizontal: 18),
+                      color: AppColors.borderHover.withValues(alpha: 0.45),
+                    ),
+                    Expanded(child: _buildTrack(reduceMotion)),
+                    Container(
+                      width: 1,
+                      height: 46,
+                      margin: const EdgeInsets.symmetric(horizontal: 18),
+                      color: AppColors.borderHover.withValues(alpha: 0.45),
+                    ),
+                    _PauseButton(
+                      isPaused: _userPaused,
+                      onTap: () => setState(() => _userPaused = !_userPaused),
                     ),
                   ],
                 ),
-              ),
-              const SizedBox(height: 14),
-              if (reduceMotion)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Wrap(
-                    spacing: 10,
-                    runSpacing: 10,
-                    alignment: WrapAlignment.center,
-                    children: [
-                      for (final item in TechMarquee.items)
-                        _MarqueePill(item: item),
-                    ],
-                  ),
-                )
-              else
-                MouseRegion(
-                  onEnter: (_) => _isPaused = true,
-                  onExit: (_) => _isPaused = false,
-                  child: ShaderMask(
-                    shaderCallback: (bounds) => const LinearGradient(
-                      colors: [
-                        Colors.transparent,
-                        Colors.white,
-                        Colors.white,
-                        Colors.transparent,
-                      ],
-                      stops: [0.0, 0.06, 0.94, 1.0],
-                    ).createShader(bounds),
-                    blendMode: BlendMode.dstIn,
-                    child: SizedBox(
-                      height: 44,
-                      child: ListView.builder(
-                        controller: _scrollController,
-                        scrollDirection: Axis.horizontal,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemCount: TechMarquee.items.length * 2,
-                        itemBuilder: (context, index) {
-                          final item = TechMarquee
-                              .items[index % TechMarquee.items.length];
-                          return Padding(
-                            padding: const EdgeInsets.only(right: 12),
-                            child: _MarqueePill(item: item),
-                          );
-                        },
-                      ),
-                    ),
-                  ),
-                ),
-            ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTrack(bool reduceMotion) {
+    if (reduceMotion) {
+      return Wrap(
+        spacing: 18,
+        runSpacing: 12,
+        alignment: WrapAlignment.center,
+        children: [
+          for (final tech in TechMarquee.technologies)
+            _MarqueeTechTile(name: tech),
+        ],
+      );
+    }
+
+    return MouseRegion(
+      onEnter: (_) => _hoverPaused = true,
+      onExit: (_) => _hoverPaused = false,
+      child: ShaderMask(
+        shaderCallback: (bounds) => const LinearGradient(
+          colors: [
+            Colors.transparent,
+            Colors.white,
+            Colors.white,
+            Colors.transparent,
+          ],
+          stops: [0.0, 0.05, 0.95, 1.0],
+        ).createShader(bounds),
+        blendMode: BlendMode.dstIn,
+        child: SizedBox(
+          height: 58,
+          child: ListView.builder(
+            controller: _scrollController,
+            scrollDirection: Axis.horizontal,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: TechMarquee.technologies.length * 2,
+            itemBuilder: (context, index) {
+              final tech = TechMarquee
+                  .technologies[index % TechMarquee.technologies.length];
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                child: _MarqueeTechTile(name: tech),
+              );
+            },
           ),
         ),
       ),
@@ -203,16 +224,69 @@ class _TechMarqueeState extends State<TechMarquee>
   }
 }
 
-class _MarqueePill extends StatefulWidget {
-  const _MarqueePill({required this.item});
+class _TechStackHeader extends StatelessWidget {
+  const _TechStackHeader({required this.compact});
 
-  final MarqueeTechItem item;
+  final bool compact;
 
   @override
-  State<_MarqueePill> createState() => _MarqueePillState();
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          padding: const EdgeInsets.all(9),
+          decoration: BoxDecoration(
+            color: AppColors.primaryAccentSoft,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: AppColors.cyanAccent.withValues(alpha: 0.4),
+            ),
+          ),
+          child: const Icon(
+            Icons.layers_rounded,
+            size: 20,
+            color: AppColors.cyanAccent,
+          ),
+        ),
+        const SizedBox(width: 12),
+        Flexible(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'Tech Stack',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.titleMedium.copyWith(fontSize: 15),
+              ),
+              Text(
+                'I Work With',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.labelSmall.copyWith(
+                  color: AppColors.secondaryText,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
 }
 
-class _MarqueePillState extends State<_MarqueePill> {
+class _MarqueeTechTile extends StatefulWidget {
+  const _MarqueeTechTile({required this.name});
+
+  final String name;
+
+  @override
+  State<_MarqueeTechTile> createState() => _MarqueeTechTileState();
+}
+
+class _MarqueeTechTileState extends State<_MarqueeTechTile> {
   bool _hovered = false;
 
   @override
@@ -222,39 +296,77 @@ class _MarqueePillState extends State<_MarqueePill> {
       onExit: (_) => setState(() => _hovered = false),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 160),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         decoration: BoxDecoration(
-          color: _hovered
-              ? AppColors.primaryAccentSoft
-              : AppColors.surfaceElevated,
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(
-            color: _hovered
-                ? AppColors.primaryAccent.withValues(alpha: 0.75)
-                : AppColors.border,
-          ),
+          color: _hovered ? AppColors.primaryAccentSoft : Colors.transparent,
+          borderRadius: BorderRadius.circular(12),
         ),
-        child: Row(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              widget.item.icon,
-              size: 16,
-              color: _hovered
-                  ? AppColors.primaryAccentHover
-                  : AppColors.primaryAccent,
-            ),
-            const SizedBox(width: 8),
+            TechLogoIcon(name: widget.name, size: 24),
+            const SizedBox(height: 6),
             Text(
-              widget.item.label,
-              style: AppTypography.labelLarge.copyWith(
-                fontSize: 13,
-                color: _hovered
-                    ? AppColors.primaryText
-                    : AppColors.secondaryText,
+              widget.name,
+              style: AppTypography.labelSmall.copyWith(
+                fontSize: 11.5,
+                color: _hovered ? AppColors.primaryText : AppColors.secondaryText,
+                fontWeight: _hovered ? FontWeight.w600 : FontWeight.w500,
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PauseButton extends StatefulWidget {
+  const _PauseButton({required this.isPaused, required this.onTap});
+
+  final bool isPaused;
+  final VoidCallback onTap;
+
+  @override
+  State<_PauseButton> createState() => _PauseButtonState();
+}
+
+class _PauseButtonState extends State<_PauseButton> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: widget.isPaused ? 'Resume tech marquee' : 'Pause tech marquee',
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => setState(() => _hovered = true),
+        onExit: (_) => setState(() => _hovered = false),
+        child: GestureDetector(
+          onTap: widget.onTap,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 160),
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: _hovered
+                  ? AppColors.primaryAccentSoft
+                  : AppColors.background.withValues(alpha: 0.8),
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: _hovered
+                    ? AppColors.cyanAccent
+                    : AppColors.primaryAccent.withValues(alpha: 0.45),
+              ),
+            ),
+            child: Icon(
+              widget.isPaused ? Icons.play_arrow_rounded : Icons.pause_rounded,
+              size: 18,
+              color: AppColors.primaryText,
+            ),
+          ),
         ),
       ),
     );

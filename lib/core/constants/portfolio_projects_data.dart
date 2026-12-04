@@ -104,19 +104,27 @@ abstract final class PortfolioProjectsData {
       ],
     ),
     ProjectModel(
-      id: 'zibaapay',
-      title: 'ZibaaPay',
-      subtitle: 'FinTech & Digital Payment Application',
+      id: 'finerp-mechanic-performance',
+      title: 'FinERP Mechanic Performance',
+      subtitle: 'Garage Operations, Job Cards & VAT Accounting',
       description:
-          'A secure FinTech mobile application enabling seamless digital payments, transaction tracking, and user account management with robust validation and secure session handling.',
+          'Developed an Android application using Kotlin to simplify and automate garage operations, including vehicle entry, service estimates, job cards, job costing, invoice generation, and VAT-enabled accounting.',
       categories: ['Mobile Applications', 'FinTech'],
-      techStack: ['Flutter', 'Dart', 'REST APIs', 'Secure Storage', 'Firebase'],
-      platforms: ['Android', 'iOS'],
-      role: 'Senior Flutter Developer',
+      techStack: ['Kotlin', 'Android', 'MVVM', 'REST APIs'],
+      platforms: ['Android'],
+      role: 'Senior Android Developer',
+      playStoreUrl:
+          'https://play.google.com/store/apps/details?id=com.mechcard',
+      previewImages: [
+        'assets/images/projects/finerp_face_recognition.jpg',
+        'assets/images/projects/finerp_welcome_modal.jpg',
+        'assets/images/projects/finerp_capture_face.png',
+        'assets/images/projects/finerp_pin_capture.jpg',
+      ],
       highlights: [
-        'Developed a secure FinTech mobile application enabling seamless digital payments, transaction tracking, and user account management.',
-        'Implemented robust API integration, input validation, secure token/session handling, and responsive financial UI workflows.',
-        'Optimized app performance and error handling to ensure reliable payment and transaction experiences across Android and iOS.',
+        'Developed an Android application using Kotlin to simplify and automate garage operations including vehicle entry, service estimates, job cards, and job costing.',
+        'Implemented invoice generation, VAT-enabled accounting, and mechanic face-recognition verification workflows.',
+        'Published FinERP Mechanic Performance (com.mechcard) to Google Play Store.',
       ],
     ),
     ProjectModel(
@@ -132,6 +140,7 @@ abstract final class PortfolioProjectsData {
       appStoreUrl: 'https://apps.apple.com/in/iphone/search?term=souqkit',
       playStoreUrl:
           'https://play.google.com/store/apps/details?id=com.souqkit.app&pcampaignid=web_share',
+      webUrl: 'https://souqkit.com/',
       previewImages: [
         'assets/images/projects/souqkit_home.png',
         'assets/images/projects/souqkit_product_detail.png',
@@ -225,11 +234,17 @@ abstract final class PortfolioProjectsData {
           'Real-time online tutoring platform featuring live video calling via Agora SDK, dual payment gateways (Stripe & PayPal), and offline caching with Room.',
       categories: ['Mobile Applications'],
       techStack: ['Android (Kotlin)', 'MVVM', 'Room', 'Retrofit', 'Agora SDK', 'Stripe', 'PayPal'],
-      platforms: ['Android'],
+      platforms: ['Android', 'Web'],
       role: 'Senior Android Developer',
+      webUrl: 'https://www.tutortod.com/en',
+      previewImages: [
+        'assets/images/projects/tutortod_account_type.jpg',
+        'assets/images/projects/tutortod_phone_login.jpg',
+        'assets/images/projects/tutortod_otp.jpg',
+      ],
       highlights: [
         'Developed a real-time online tutoring platform featuring live video calling via Agora SDK and dual payment gateways (Stripe & PayPal).',
-        'Implemented offline caching with Room and managed production Play Store deployment.',
+        'Implemented offline caching with Room, student/tutor onboarding, and OTP verification.',
       ],
     ),
     ProjectModel(
@@ -281,6 +296,14 @@ abstract final class PortfolioProjectsData {
       techStack: ['Kotlin', 'MVVM', 'Android', 'REST APIs'],
       platforms: ['Android'],
       role: 'Senior Android Developer',
+      playStoreUrl:
+          'https://play.google.com/store/apps/details?id=com.horizzon.khaturepair',
+      previewImages: [
+        'assets/images/projects/khatu_repair_welcome.jpg',
+        'assets/images/projects/khatu_repair_home.jpg',
+        'assets/images/projects/khatu_repair_details_list.png',
+        'assets/images/projects/khatu_repair_service_details.jpg',
+      ],
       highlights: [
         'Built a two-sided vehicle repair booking and mechanic order-management platform (Customer & Vendor apps).',
         'Architected with Kotlin and MVVM and published both Customer and Vendor apps to Google Play Store.',
