@@ -164,6 +164,14 @@ abstract final class PortfolioProjectsData {
       techStack: ['Flutter', 'Dart', 'REST APIs', 'Role-Based Access'],
       platforms: ['Android', 'iOS', 'Web'],
       role: 'Senior Flutter Developer',
+      previewImages: [
+        'assets/images/projects/wonderful_dashboard.jpg',
+        'assets/images/projects/wonderful_history.jpg',
+        'assets/images/projects/wonderful_face_camera.jpg',
+        'assets/images/projects/wonderful_face_required.png',
+        'assets/images/projects/wonderful_login.png',
+        'assets/images/projects/wonderful_splash.jpg',
+      ],
       highlights: [
         'Developed a scalable cross-platform application for Wonderful Group supporting multi-role business workflows across mobile and web.',
         'Implemented clean modular architecture, API integrations, and responsive layouts tailored for enterprise usability.',

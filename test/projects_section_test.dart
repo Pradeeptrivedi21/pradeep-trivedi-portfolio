@@ -257,7 +257,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Valezo Ecosystem'), findsOneWidget);
-      expect(find.text('+3 screens'), findsNWidgets(2));
+      expect(find.text('+3 screens'), findsNWidgets(3));
 
       await tester.tap(find.text('Valezo Ecosystem'));
       await tester.pumpAndSettle();

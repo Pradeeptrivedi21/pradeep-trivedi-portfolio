@@ -92,6 +92,13 @@ class _ProjectCardState extends State<ProjectCard>
     final visibleChips = project.techStack.take(4).toList(growable: false);
     final overflowCount = project.techStack.length - visibleChips.length;
 
+    final cardAppStoreUrl = project.appStoreUrl ??
+        (project.subApps.isNotEmpty ? project.subApps.first.appStoreUrl : null);
+    final cardPlayStoreUrl = project.playStoreUrl ??
+        (project.subApps.isNotEmpty
+            ? project.subApps.first.playStoreUrl
+            : null);
+
     final card = Semantics(
       button: true,
       label: 'View case study for ${project.title}: ${project.subtitle}',
@@ -200,28 +207,28 @@ class _ProjectCardState extends State<ProjectCard>
                       TechChip(label: '+$overflowCount', highlighted: true),
                   ],
                 ),
-                if (project.appStoreUrl != null ||
-                    project.playStoreUrl != null ||
+                if (cardAppStoreUrl != null ||
+                    cardPlayStoreUrl != null ||
                     project.webUrl != null) ...[
                   const SizedBox(height: 14),
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
                     children: [
-                      if (project.appStoreUrl != null)
+                      if (cardAppStoreUrl != null)
                         _StoreLinkChip(
                           label: 'Download on the App Store',
                           icon: Icons.apple_rounded,
                           onTap: () => LaunchHelpers.openExternalUrl(
-                            project.appStoreUrl!,
+                            cardAppStoreUrl,
                           ),
                         ),
-                      if (project.playStoreUrl != null)
+                      if (cardPlayStoreUrl != null)
                         _StoreLinkChip(
                           label: 'Get it on Google Play',
                           icon: Icons.shop_rounded,
                           onTap: () => LaunchHelpers.openExternalUrl(
-                            project.playStoreUrl!,
+                            cardPlayStoreUrl,
                           ),
                         ),
                       if (project.webUrl != null)
