@@ -3,8 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pradeep_portfolio/core/constants/portfolio_data.dart';
 import 'package:pradeep_portfolio/main.dart';
 import 'package:pradeep_portfolio/providers/navigation_provider.dart';
-import 'package:pradeep_portfolio/services/auth_service.dart';
-import 'package:pradeep_portfolio/services/resume_service.dart';
 import 'package:provider/provider.dart';
 
 Widget _buildTestApp({bool disableAnimations = true}) {
@@ -13,10 +11,7 @@ Widget _buildTestApp({bool disableAnimations = true}) {
       data: MediaQuery.of(context).copyWith(
         disableAnimations: disableAnimations,
       ),
-      child: PradeepPortfolioApp(
-        resumeService: FallbackResumeService(),
-        authService: NoOpAuthService(),
-      ),
+      child: const PradeepPortfolioApp(),
     ),
   );
 }

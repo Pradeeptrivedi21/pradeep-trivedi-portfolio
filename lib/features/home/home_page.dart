@@ -8,7 +8,6 @@ import '../../core/widgets/hero_scroll_indicator.dart';
 import '../../core/widgets/tech_marquee.dart';
 import '../../providers/navigation_provider.dart';
 import '../about/about_section.dart';
-import '../admin/admin_dialog.dart';
 import '../contact/contact_section.dart';
 import '../education/education_section.dart';
 import '../experience/experience_section.dart';
@@ -20,12 +19,7 @@ import '../skills/skills_section.dart';
 
 /// Main scrollable portfolio page wiring all sections, marquee, and NavigationProvider.
 class HomePage extends StatefulWidget {
-  const HomePage({
-    super.key,
-    this.openAdminOnLoad = false,
-  });
-
-  final bool openAdminOnLoad;
+  const HomePage({super.key});
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -33,20 +27,7 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   NavigationProvider? _navProvider;
-  bool _openedAdminOnLoad = false;
   bool _showBackToTop = false;
-
-  @override
-  void initState() {
-    super.initState();
-    if (widget.openAdminOnLoad) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted || _openedAdminOnLoad) return;
-        _openedAdminOnLoad = true;
-        AdminDialog.show(context);
-      });
-    }
-  }
 
   @override
   void didChangeDependencies() {

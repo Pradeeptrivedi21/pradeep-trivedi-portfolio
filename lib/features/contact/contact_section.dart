@@ -11,9 +11,8 @@ import '../../core/widgets/responsive_layout.dart';
 import '../../core/widgets/scroll_reveal.dart';
 import '../../core/widgets/section_header.dart';
 import '../../providers/resume_provider.dart';
-import '../admin/admin_dialog.dart';
 
-/// Contact CTA banner, 4 contact cards, and footer with admin lock icon.
+/// Contact CTA banner, 4 contact cards, and footer.
 class ContactSection extends StatelessWidget {
   const ContactSection({super.key});
 
@@ -98,7 +97,7 @@ class ContactSection extends StatelessWidget {
               const Divider(color: AppColors.border, height: 1),
               const SizedBox(height: 24),
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Flexible(
                     child: Text(
@@ -106,8 +105,6 @@ class ContactSection extends StatelessWidget {
                       style: AppTypography.labelSmall,
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  const _AdminLockButton(),
                 ],
               ),
             ],
@@ -242,52 +239,6 @@ class _ContactCard extends StatelessWidget {
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _AdminLockButton extends StatefulWidget {
-  const _AdminLockButton();
-
-  @override
-  State<_AdminLockButton> createState() => _AdminLockButtonState();
-}
-
-class _AdminLockButtonState extends State<_AdminLockButton> {
-  bool _hovered = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: 'Open admin resume portal',
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        onEnter: (_) => setState(() => _hovered = true),
-        onExit: (_) => setState(() => _hovered = false),
-        child: GestureDetector(
-          onTap: () => AdminDialog.show(context),
-          child: Tooltip(
-            message: 'Admin portal',
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 160),
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: _hovered ? AppColors.surfaceElevated : Colors.transparent,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: _hovered ? AppColors.borderHover : Colors.transparent,
-                ),
-              ),
-              child: Icon(
-                Icons.lock_outline_rounded,
-                size: 16,
-                color: _hovered ? AppColors.primaryText : AppColors.mutedText,
-              ),
-            ),
-          ),
         ),
       ),
     );

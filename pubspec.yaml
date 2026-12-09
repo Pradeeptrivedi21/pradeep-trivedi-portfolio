@@ -12,11 +12,7 @@ dependencies:
   provider: ^6.1.2
   google_fonts: ^6.2.1
   url_launcher: ^6.3.1
-  firebase_core: ^3.12.1
-  firebase_auth: ^5.5.1
-  cloud_firestore: ^5.6.5
-  firebase_storage: ^12.4.4
-  file_picker: ^9.0.2
+  web: ^1.1.1
 
 dev_dependencies:
   flutter_test:
@@ -25,8 +21,3 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-  assets:
-    - assets/resume/Pradeep_Trivedi_Resume.pdf
-    - assets/images/profile_photo.jpg
-    - assets/images/hero_workspace.png
-    - assets/images/projects/

@@ -15,13 +15,14 @@ abstract final class PortfolioAssetUrls {
     return fileId == null ? null : driveImageUrl(fileId);
   }
 
-  /// Resume PDF hosted on Google Drive (public view/download).
+  /// Resume PDF hosted on Google Drive (public view & download URLs).
   static const String resumePdfFileId = '126FGP5vLBZQl-3T0VJH8L-6yY4CviL3D';
+  static const String resumePdfViewUrl =
+      'https://drive.google.com/file/d/$resumePdfFileId/view?usp=sharing';
   static const String resumePdfDownloadUrl =
       'https://drive.google.com/uc?export=download&id=$resumePdfFileId';
 
   static const Map<String, String> _fileIds = {
-    'assets/images/hero_workspace.png': '1sL41DgwnYeU32M-TTuAzvwaHgVMJmaEj',
     'assets/images/profile_photo.jpg': '14tkVRhJxQXIU9kDX2dCIInmI7sCD1sM4',
     'assets/images/projects/bigsuccess_home_coding.webp': '1y5JvBj0xpm7k3h9yhiwKaxGGDWTNzSn-',
     'assets/images/projects/bigsuccess_home_english.webp': '1vwAHDDuGG5rGsWOHLM1u_BZIMEjw60-_',
