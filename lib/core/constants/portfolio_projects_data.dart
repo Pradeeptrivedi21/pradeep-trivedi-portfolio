@@ -289,6 +289,16 @@ abstract final class PortfolioProjectsData {
       techStack: ['Android', 'Firebase', 'Vimeo SDK', 'SQLite'],
       platforms: ['Android'],
       role: 'Senior Android Developer',
+      playStoreUrl:
+          'https://play.google.com/store/apps/details?id=com.horizzon.bigsuccess',
+      previewImages: [
+        'assets/images/projects/bigsuccess_top_courses.webp',
+        'assets/images/projects/bigsuccess_home_coding.webp',
+        'assets/images/projects/bigsuccess_home_english.webp',
+        'assets/images/projects/bigsuccess_signin.webp',
+        'assets/images/projects/bigsuccess_verify_number.jpg',
+        'assets/images/projects/bigsuccess_otp.webp',
+      ],
       highlights: [
         'Built EdTech platforms supporting paid and combo courses, video streaming via Vimeo SDK, PDF study materials, and secure payments.',
         'Published Big Success (com.horizzon.bigsuccess) and Digital Class on Google Play Store.',
