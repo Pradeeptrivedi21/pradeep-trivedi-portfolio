@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../core/constants/app_breakpoints.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/animation_helpers.dart';
+import '../../core/widgets/portfolio_image.dart';
 
 /// Displays Pradeep Trivedi's professional profile portrait in the Hero section
 /// with preserved natural aspect ratio (882:1024), BoxFit.cover framing,
@@ -71,11 +72,10 @@ class _HeroTechVisualState extends State<HeroTechVisual> {
                   borderRadius: BorderRadius.circular(22),
                 ),
                 clipBehavior: Clip.antiAlias,
-                child: Image.asset(
-                  'assets/images/profile_photo.jpg',
+                child: const PortfolioImage(
+                  path: 'assets/images/profile_photo.jpg',
                   fit: BoxFit.cover,
                   alignment: Alignment.topCenter,
-                  filterQuality: FilterQuality.high,
                 ),
               ),
             ),

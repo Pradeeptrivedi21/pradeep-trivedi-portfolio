@@ -4,6 +4,7 @@ import '../../core/constants/app_breakpoints.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/utils/launch_helpers.dart';
+import '../../core/widgets/portfolio_image.dart';
 import '../../core/widgets/primary_button.dart';
 import '../../core/widgets/tech_chip.dart';
 import '../../models/project_model.dart';
@@ -335,8 +336,8 @@ class _ProjectScreenshotsGallery extends StatelessWidget {
               maxScale: 3.0,
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(14),
-                child: Image.asset(
-                  images[initialIndex],
+                child: PortfolioImage(
+                  path: images[initialIndex],
                   fit: BoxFit.contain,
                 ),
               ),
@@ -440,8 +441,8 @@ class _ScreenshotTile extends StatelessWidget {
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(9),
-              child: Image.asset(
-                imagePath,
+              child: PortfolioImage(
+                path: imagePath,
                 fit: BoxFit.contain,
               ),
             ),

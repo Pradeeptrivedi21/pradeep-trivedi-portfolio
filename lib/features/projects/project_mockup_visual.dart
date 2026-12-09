@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/widgets/portfolio_image.dart';
 import 'project_mockup_scenes_a.dart';
 import 'project_mockup_scenes_b.dart';
 
@@ -121,8 +122,8 @@ class ProjectMockupVisual extends StatelessWidget {
                     ),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(7),
-                      child: Image.asset(
-                        visibleImages[i],
+                      child: PortfolioImage(
+                        path: visibleImages[i],
                         fit: BoxFit.contain,
                       ),
                     ),

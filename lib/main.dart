@@ -14,6 +14,7 @@ import 'services/resume_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  PaintingBinding.instance.imageCache.maximumSizeBytes = 150 << 20;
 
   var firebaseReady = false;
   if (kFirebaseConfigured) {
