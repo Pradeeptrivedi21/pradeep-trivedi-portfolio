@@ -6,13 +6,13 @@
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#050505">
-  <meta name="description" content="Pradeep Trivedi — Senior Flutter Developer with 8+ years of overall mobile and cross-platform engineering experience (6+ years in Flutter/Dart) across Android, iOS, and Web.">
+  <meta name="theme-color" content="#040711">
+  <meta name="description" content="Pradeep Trivedi — Senior Flutter Developer with 7+ years of overall mobile and cross-platform engineering experience (6+ years in Flutter/Dart) across Android, iOS, and Web.">
 
   <!-- Open Graph / Social -->
   <meta property="og:type" content="website">
   <meta property="og:title" content="Pradeep Trivedi | Senior Flutter Developer">
-  <meta property="og:description" content="Building scalable digital experiences across Android, iOS, and Flutter Web. 8+ years experience, 12+ live applications.">
+  <meta property="og:description" content="Building scalable digital experiences across Android, iOS, and Flutter Web. 7+ years experience, 12+ live applications.">
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
@@ -30,13 +30,127 @@
     html, body {
       margin: 0;
       padding: 0;
-      background-color: #050505;
+      background-color: #040711;
       color: #FFFFFF;
       height: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    }
+
+    #portfolio-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 42%, rgba(37, 99, 235, 0.14), #040711 65%);
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+
+    #portfolio-loader.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .loader-ring-wrap {
+      position: relative;
+      width: 84px;
+      height: 84px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .loader-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2.5px solid rgba(37, 99, 235, 0.16);
+      border-top-color: #38BDF8;
+      border-right-color: #2563EB;
+      box-shadow: 0 0 24px rgba(37, 99, 235, 0.28);
+      animation: pt-spin 0.95s cubic-bezier(0.55, 0.15, 0.45, 0.85) infinite;
+    }
+
+    .loader-ring-inner {
+      position: absolute;
+      inset: 9px;
+      border-radius: 50%;
+      border: 1.5px solid transparent;
+      border-bottom-color: rgba(56, 189, 248, 0.55);
+      animation: pt-spin-reverse 1.4s linear infinite;
+    }
+
+    .loader-monogram {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .loader-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: #38BDF8;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.85);
+    }
+
+    .loader-label {
+      margin-top: 20px;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.6px;
+      color: #A1A1AA;
+    }
+
+    @keyframes pt-spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes pt-spin-reverse {
+      to { transform: rotate(-360deg); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .loader-ring, .loader-ring-inner {
+        animation: none;
+      }
     }
   </style>
 </head>
 <body>
+  <div id="portfolio-loader" role="status" aria-label="Loading portfolio">
+    <div class="loader-ring-wrap">
+      <div class="loader-ring"></div>
+      <div class="loader-ring-inner"></div>
+      <div class="loader-monogram">PT<span class="loader-dot"></span></div>
+    </div>
+    <div class="loader-label">Loading Portfolio...</div>
+  </div>
+
+  <script>
+    (function () {
+      function hideLoader() {
+        var loader = document.getElementById('portfolio-loader');
+        if (!loader || loader.classList.contains('hidden')) return;
+        loader.classList.add('hidden');
+        document.documentElement.style.overflow = '';
+        document.body.style.overflow = '';
+        setTimeout(function () {
+          if (loader.parentNode) loader.parentNode.removeChild(loader);
+        }, 400);
+      }
+
+      window.addEventListener('flutter-first-frame', hideLoader, { once: true });
+    })();
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
