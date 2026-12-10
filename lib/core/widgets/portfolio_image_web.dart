@@ -79,36 +79,39 @@ class _WebDriveImageState extends State<_WebDriveImage> {
               ),
             ),
           ),
-        HtmlElementView.fromTagName(
-          tagName: 'img',
-          onElementCreated: (Object element) {
-            final img = element as web.HTMLImageElement;
-            img.referrerPolicy = 'no-referrer';
-            img.decoding = 'async';
-            img.loading = 'lazy';
-            img.style.width = '100%';
-            img.style.height = '100%';
-            img.style.display = 'block';
-            img.style.objectFit = _objectFit;
-            img.style.objectPosition = _objectPosition;
-            img.style.pointerEvents = 'none';
-            img.style.userSelect = 'none';
+        IgnorePointer(
+          child: HtmlElementView.fromTagName(
+            tagName: 'img',
+            onElementCreated: (Object element) {
+              final img = element as web.HTMLImageElement;
+              img.referrerPolicy = 'no-referrer';
+              img.decoding = 'async';
+              img.loading = 'eager';
+              img.style.width = '100%';
+              img.style.height = '100%';
+              img.style.display = 'block';
+              img.style.backgroundColor = 'transparent';
+              img.style.objectFit = _objectFit;
+              img.style.objectPosition = _objectPosition;
+              img.style.pointerEvents = 'none';
+              img.style.userSelect = 'none';
 
-            img.onLoad.listen((_) {
-              if (mounted && !_loaded) {
-                setState(() => _loaded = true);
+              img.onLoad.listen((_) {
+                if (mounted && !_loaded) {
+                  setState(() => _loaded = true);
+                }
+              });
+              img.onError.listen((_) {
+                if (mounted && !_hasError) {
+                  setState(() => _hasError = true);
+                }
+              });
+              img.src = widget.url;
+              if (img.complete && img.naturalWidth > 0) {
+                _loaded = true;
               }
-            });
-            img.onError.listen((_) {
-              if (mounted && !_hasError) {
-                setState(() => _hasError = true);
-              }
-            });
-            img.src = widget.url;
-            if (img.complete && img.naturalWidth > 0) {
-              _loaded = true;
-            }
-          },
+            },
+          ),
         ),
       ],
     );
