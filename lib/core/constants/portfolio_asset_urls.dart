@@ -16,7 +16,7 @@ abstract final class PortfolioAssetUrls {
   }
 
   /// Resume PDF hosted on Google Drive (public view & download URLs).
-  static const String resumePdfFileId = '126FGP5vLBZQl-3T0VJH8L-6yY4CviL3D';
+  static const String resumePdfFileId = '1KrGnnDXVkPGW5h5po7BldBqy0QRuVWLK';
   static const String resumePdfViewUrl =
       'https://drive.google.com/file/d/$resumePdfFileId/view?usp=sharing';
   static const String resumePdfDownloadUrl =
